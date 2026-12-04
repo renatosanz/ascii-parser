@@ -5,6 +5,7 @@ use gpui::*;
 mod colorscheme;
 mod components;
 mod state;
+mod theme;
 mod views;
 
 const START_WINDOW_SIZE: Size<Pixels> = Size {
@@ -21,6 +22,8 @@ fn main() {
     simple_logger::init_with_level(log::Level::Info).ok();
 
     gpui_platform::application().run(|cx: &mut App| {
+        cx.set_global(theme::Theme::default());
+
         cx.text_system()
             .add_fonts(vec![
                 Cow::Borrowed(include_bytes!("../assets/fonts/Inter-Regular.otf").as_slice()),

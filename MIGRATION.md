@@ -58,3 +58,35 @@ Run on Linux with Rust 1.100.0:
   rev, and `Cargo.lock` has no remaining `zed-industries/zed` source.
 - The GUI launches and the processing screen is unchanged (screenshot compared
   against the pre-migration layout).
+
+## Phase 2 — design tokens
+
+New module `crates/gui/src/theme/mod.rs`:
+
+- `Theme` holds the surface, text, interactive-fill, line, overlay and status
+  colour tokens, plus `radius`, `font_size`, `metrics`, `transparent` and
+  `opacity`. It is installed as a GPUI global in `main.rs`, so views read it
+  with `cx.theme()` through the `ActiveTheme` trait.
+- `Metrics` scales the spacing table (pad 8, inset 24, control 32, control_small
+  26, field 36, title_bar 36, list_row 52, table_row 42, table_thumb 36, page
+  1280) from a 14 px base font. `table_row_with_density` applies the
+  1.0/1.1/1.2 row-density multiplier.
+- `TextSize` is the type scale (0.77, 0.85, 0.92, 1.0, 1.15, 1.38, 1.69, 2.15)
+  with a 1.25 line-height. `Rounding` maps Square/Subtle/Rounded/Round to
+  0/6/10/20 px and is stored in `Theme::radius`.
+- `snapped` rounds to device pixels; `tucked` keeps a child radius concentric
+  inside a 1 px border.
+- Hairline borders and hover fills use the 40% alpha rule.
+- `muted_foreground` is raised until it meets WCAG 4.5:1 on every opaque
+  surface in the default theme.
+
+The default theme is built from the existing `ColorScheme` palette, so nothing
+looks different yet; views move onto the tokens in phase 5.
+
+### Verification
+
+- `cargo fmt`, `cargo check --workspace`, `cargo clippy --workspace
+  --all-targets` and `cargo test --workspace` pass.
+- Eight new token tests cover contrast, metrics scaling, row density, type
+  scale, device-pixel snapping, tucked radii and the rounding scale.
+- The GUI still launches and renders the processing screen as before.
