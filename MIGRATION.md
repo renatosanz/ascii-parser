@@ -81,7 +81,7 @@ New module `crates/gui/src/theme/mod.rs`:
   surface in the default theme.
 
 The default theme is built from the existing `ColorScheme` palette, so nothing
-looks different yet; views move onto the tokens in phase 5.
+looks different yet; views move onto the tokens in later phases.
 
 ### Verification
 
@@ -145,3 +145,41 @@ Third-party palette credit lives in `THIRD_PARTY_NOTICES.md`.
   unknown-key tolerance, invalid hex rejection, muted-text contrast for every
   flavour, palette polarity, mixed-theme interpolation and look persistence.
 - The GUI launches with Gruvbox by default and renders the Appearance card.
+
+## Phase 4 — component restyle
+
+Every component and view container now reads colours, radii, spacing and type
+sizes from `cx.theme()`; no `ColorScheme` or `rgb`/`hsla` literal remains
+outside `colorscheme.rs` and the theme palettes.
+
+- Buttons use the `control`/`control_small` heights, the Subtle control radius
+  and the shared `secondary_hover`/`secondary_active` fills. Secondary buttons
+  keep a hairline border; disabled buttons use `muted`/`muted_foreground`.
+- Inputs and dropdown triggers use the `field` height and control radius, with
+  the brand colour for the focused border. The dropdown menu sits on `popover`
+  with the container radius, uses `selection` for the current option, and dims
+  the window behind it with the `overlay` scrim. Menu height and offset are
+  derived from the `field` metric.
+- Sliders, switches and icon buttons use theme fills; their remaining fixed
+  geometries (track thickness, thumb size, switch track) are module-level
+  constants with doc comments.
+- Form labels use the `Label` type step, captions use `Small`, the settings
+  column title uses `Title` at bold, and the Appearance card title uses
+  `Large` at semibold.
+- Cards, the settings column and both preview panels use `secondary` with the
+  container `radius`; padding comes from `p_2()`/`p_4()` equivalents
+  (`metrics.pad` multiples). Preview scrollbars use `muted` for the track and
+  `muted_foreground` for the thumb.
+- `Theme::control_radius()` is 60% of the container radius, which equals
+  `Rounding::Subtle` at the default `Rounded` setting. A unit test pins that
+  relationship.
+- Tables are not part of the app, so their tokens remain unused. Window
+  transparency stays out of this phase; it is an optional later addition.
+
+### Verification
+
+- `cargo fmt`, `cargo check --workspace`, `cargo clippy --workspace
+  --all-targets` and `cargo test --workspace` pass.
+- The GUI was captured for all five flavours at all four rounding steps (20
+  screenshots) with colours matching the active theme tokens, including the
+  light Latte palette.

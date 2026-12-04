@@ -2,12 +2,23 @@ use gpui::prelude::FluentBuilder;
 use gpui::*;
 
 use crate::{
-    colorscheme::ColorScheme,
     components::IconButton,
     state::{ImageView, State},
+    theme::{ActiveTheme, TextSize},
 };
 
 const ZOOM_OUT: &[u8] = include_bytes!("../../assets/svg/zoom_out.svg");
+
+/// Shortest a preview panel may become when the window shrinks.
+const MIN_PREVIEW_HEIGHT: Pixels = px(120.0);
+/// Thickness of the scrollbar track and thumb.
+const SCROLLBAR_THICKNESS: Pixels = px(4.0);
+/// Inset of the horizontal scrollbar from the panel edge.
+const SCROLLBAR_INSET: Pixels = px(2.0);
+/// Gap between the scrollbar and the content.
+const SCROLLBAR_OFFSET: Pixels = px(4.0);
+/// Gap reserved for the perpendicular scrollbar.
+const SCROLLBAR_END: Pixels = px(10.0);
 
 /// One image preview panel with wheel zoom, drag/scroll pan, and a reset button.
 pub fn render(
@@ -20,6 +31,7 @@ pub fn render(
     window: &mut Window,
     cx: &mut Context<State>,
 ) -> impl IntoElement {
+    let theme = cx.theme().clone();
     let viewport_state = window.use_keyed_state(
         ElementId::Name(format!("{id}-viewport").into()),
         cx,
@@ -120,25 +132,25 @@ pub fn render(
         .id(id)
         .flex_grow(5.)
         .flex_basis(px(0.))
-        .min_h(px(120.))
+        .min_h(MIN_PREVIEW_HEIGHT)
         .flex()
         .flex_col()
         .overflow_hidden()
         .border_1()
-        .border_color(rgb(ColorScheme::BorderSubtle.into()))
-        .bg(rgb(ColorScheme::BgSurface.into()))
-        .rounded_lg()
+        .border_color(theme.border)
+        .bg(theme.secondary)
+        .rounded(theme.radius)
         .child(
             div()
                 .flex()
                 .items_center()
                 .justify_between()
-                .gap_2()
-                .px_3()
-                .py_2()
-                .text_xs()
+                .gap(theme.metrics.pad * 0.5)
+                .px(theme.metrics.pad * 1.5)
+                .py(theme.metrics.pad)
+                .text_size(theme.text_size(TextSize::Small))
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(ColorScheme::TextSecondary.into()))
+                .text_color(theme.muted_foreground)
                 .child(caption)
                 .child(
                     IconButton::new(format!("{id}-reset"), ZOOM_OUT)
@@ -152,8 +164,8 @@ pub fn render(
                 .flex_1()
                 .min_h_0()
                 .flex()
-                .px_3()
-                .pb_3()
+                .px(theme.metrics.pad * 1.5)
+                .pb(theme.metrics.pad * 1.5)
                 .child(
                     div()
                         .id(format!("{id}-viewport"))
@@ -194,12 +206,12 @@ pub fn render(
                             this.child(
                                 div()
                                     .absolute()
-                                    .left(px(2.))
-                                    .top(px(4.))
-                                    .bottom(px(10.))
-                                    .w(px(4.))
+                                    .left(SCROLLBAR_INSET)
+                                    .top(SCROLLBAR_OFFSET)
+                                    .bottom(SCROLLBAR_END)
+                                    .w(SCROLLBAR_THICKNESS)
                                     .rounded_full()
-                                    .bg(rgb(ColorScheme::BorderSubtle.into()))
+                                    .bg(theme.muted)
                                     .child(
                                         div()
                                             .absolute()
@@ -208,7 +220,7 @@ pub fn render(
                                             .w_full()
                                             .h(relative(size))
                                             .rounded_full()
-                                            .bg(rgb(ColorScheme::BorderStrong.into())),
+                                            .bg(theme.muted_foreground),
                                     ),
                             )
                         })
@@ -216,12 +228,12 @@ pub fn render(
                             this.child(
                                 div()
                                     .absolute()
-                                    .bottom(px(2.))
-                                    .left(px(4.))
-                                    .right(px(10.))
-                                    .h(px(4.))
+                                    .bottom(SCROLLBAR_INSET)
+                                    .left(SCROLLBAR_OFFSET)
+                                    .right(SCROLLBAR_END)
+                                    .h(SCROLLBAR_THICKNESS)
                                     .rounded_full()
-                                    .bg(rgb(ColorScheme::BorderSubtle.into()))
+                                    .bg(theme.muted)
                                     .child(
                                         div()
                                             .absolute()
@@ -230,7 +242,7 @@ pub fn render(
                                             .h_full()
                                             .w(relative(size))
                                             .rounded_full()
-                                            .bg(rgb(ColorScheme::BorderStrong.into())),
+                                            .bg(theme.muted_foreground),
                                     ),
                             )
                         }),

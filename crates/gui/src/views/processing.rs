@@ -3,15 +3,19 @@ use gpui::prelude::FluentBuilder;
 use gpui::*;
 
 use crate::{
-    colorscheme::ColorScheme,
     components::{Button, Dropdown, IconButton, Label, Slider},
     state::State,
+    theme::{ActiveTheme, TextSize, Theme},
     views::image_preview,
 };
 
 const OPEN_FOLDER: &[u8] = include_bytes!("../../assets/svg/open_folder.svg");
 
+/// Fixed width of the settings column when the preview is visible.
+const SETTINGS_WIDTH: Pixels = px(240.0);
+
 pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> impl IntoElement {
+    let theme = cx.theme().clone();
     let ui_disabled = state.config.image_path.is_none();
 
     let entity = cx.entity();
@@ -50,7 +54,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
         .flex_row_reverse()
         .size_full()
         .min_h_0()
-        .gap_4()
+        .gap(theme.metrics.pad * 2.0)
         .when(state.live_render, |this| {
             this.child(
                 div()
@@ -60,7 +64,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                     .flex_1()
                     .min_w_0()
                     .min_h_0()
-                    .gap_3()
+                    .gap(theme.metrics.pad * 1.5)
                     .overflow_y_scroll()
                     .child(image_preview::render(
                         "original",
@@ -90,15 +94,16 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                 .flex()
                 .flex_col()
                 .flex_shrink_0()
-                .when(state.live_render, |this| this.w(px(240.)))
+                .when(state.live_render, |this| this.w(SETTINGS_WIDTH))
                 .when(!state.live_render, |this| this.flex_1())
-                .gap_3()
+                .gap(theme.metrics.pad * 1.5)
                 .h_full()
                 .min_h_0()
                 .child(
                     div()
-                        .text_base()
-                        .font_weight(FontWeight::MEDIUM)
+                        .text_size(theme.text_size(TextSize::Title))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(theme.foreground)
                         .child("Settings"),
                 )
                 .child(
@@ -109,20 +114,21 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                         .flex_1()
                         .min_h_0()
                         .overflow_y_scroll()
-                        .gap(px(12.))
+                        .gap(theme.metrics.pad * 1.5)
                         .child(super::appearance::render(cx))
                         .child(
                             div()
-                                .p_3()
+                                .p(theme.metrics.pad * 2.0)
                                 .border_1()
                                 .flex()
                                 .flex_col()
                                 .flex_shrink_0()
-                                .border_color(rgb(ColorScheme::BorderSubtle.into()))
-                                .bg(rgb(ColorScheme::BgSurface.into()))
-                                .rounded_lg()
-                                .gap_3()
+                                .border_color(theme.border)
+                                .bg(theme.secondary)
+                                .rounded(theme.radius)
+                                .gap(theme.metrics.pad * 1.5)
                                 .child(field(
+                                    &theme,
                                     format!("Max side size: {max_size:.0}"),
                                     Slider::new("max-size", max_size, 50., 400.)
                                         .disabled(ui_disabled)
@@ -138,6 +144,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     format!("Font size: {font_size:.0}"),
                                     Slider::new("font-size", font_size, 5., 30.)
                                         .disabled(ui_disabled)
@@ -153,6 +160,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     format!("Padding X: {padding_x:.0}"),
                                     Slider::new("padding-x", padding_x, 0., 30.)
                                         .disabled(ui_disabled)
@@ -168,6 +176,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     format!("Padding Y: {padding_y:.0}"),
                                     Slider::new("padding-y", padding_y, 0., 30.)
                                         .disabled(ui_disabled)
@@ -183,6 +192,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Font",
                                     Dropdown::new("font", font.name(), font_options)
                                         .disabled(ui_disabled)
@@ -205,6 +215,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Gradient",
                                     Dropdown::new(
                                         "gradient",
@@ -231,6 +242,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                     }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Coloring",
                                     Dropdown::new(
                                         "coloring",
@@ -257,6 +269,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                     }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Brightness",
                                     Dropdown::new(
                                         "brightness",
@@ -283,12 +296,13 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                     }),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Output PNG",
                                     div()
                                         .flex()
-                                        .gap_2()
+                                        .gap(theme.metrics.pad * 0.5)
                                         .w_full()
-                                        .child(display_path(&output_png, "Select a folder"))
+                                        .child(display_path(&theme, &output_png, "Select a folder"))
                                         .child(
                                             IconButton::new("output-png-dir", OPEN_FOLDER)
                                                 .disabled(ui_disabled)
@@ -300,12 +314,13 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                                         ),
                                 ))
                                 .child(field(
+                                    &theme,
                                     "Output TXT",
                                     div()
                                         .flex()
-                                        .gap_2()
+                                        .gap(theme.metrics.pad * 0.5)
                                         .w_full()
-                                        .child(display_path(&output_txt, "Disabled"))
+                                        .child(display_path(&theme, &output_txt, "Disabled"))
                                         .child(
                                             IconButton::new("output-txt-dir", OPEN_FOLDER)
                                                 .disabled(ui_disabled)
@@ -320,15 +335,15 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                 )
                 .child(
                     div()
-                        .p_3()
+                        .p(theme.metrics.pad * 2.0)
                         .border_1()
                         .flex()
                         .flex_col()
                         .flex_shrink_0()
-                        .gap_2()
-                        .border_color(rgb(ColorScheme::BorderSubtle.into()))
-                        .bg(rgb(ColorScheme::BgSurface.into()))
-                        .rounded_lg()
+                        .gap(theme.metrics.pad)
+                        .border_color(theme.border)
+                        .bg(theme.secondary)
+                        .rounded(theme.radius)
                         .child(
                             Button::new(
                                 "start",
@@ -339,30 +354,34 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                         )
                         .when_some(status, |this, (message, is_error)| {
                             let color = if is_error {
-                                ColorScheme::ColorErrorText
+                                theme.status_error
                             } else {
-                                ColorScheme::ColorSuccessText
+                                theme.status_success
                             };
-                            this.child(div().text_sm().text_color(rgb(color.into())).child(message))
+                            this.child(
+                                div()
+                                    .text_size(theme.text_size(TextSize::Small))
+                                    .text_color(color)
+                                    .child(message),
+                            )
                         }),
                 ),
         )
 }
 
-fn display_path(path: &str, empty_label: &'static str) -> Div {
+fn display_path(theme: &Theme, path: &str, empty_label: &'static str) -> Div {
     let empty = path.is_empty();
     div()
         .flex()
         .items_center()
-        .h(px(34.))
+        .h(theme.metrics.field)
         .flex_1()
         .min_w_0()
-        .text_sm()
-        .when(empty, |this| {
-            this.text_color(rgb(ColorScheme::TextMuted.into()))
-        })
-        .when(!empty, |this| {
-            this.text_color(rgb(ColorScheme::TextSecondary.into()))
+        .text_size(theme.text_size(TextSize::Small))
+        .text_color(if empty {
+            theme.muted_foreground
+        } else {
+            theme.foreground
         })
         .child(
             div()
@@ -403,11 +422,11 @@ fn collapse_home(path: &str, home: Option<&std::path::Path>) -> String {
     }
 }
 
-fn field(label: impl Into<SharedString>, control: impl IntoElement) -> Div {
+fn field(theme: &Theme, label: impl Into<SharedString>, control: impl IntoElement) -> Div {
     div()
         .flex()
         .flex_col()
-        .gap_1()
+        .gap(theme.metrics.pad * 0.5)
         .child(Label::new(label))
         .child(control)
 }

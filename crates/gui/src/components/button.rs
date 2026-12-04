@@ -1,6 +1,6 @@
 use gpui::{prelude::FluentBuilder, *};
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ButtonVariant {
@@ -48,25 +48,19 @@ impl Button {
 }
 
 impl RenderOnce for Button {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let disabled = self.disabled;
         let variant = self.variant;
 
-        let background_color = match (variant, disabled) {
-            (_, true) => ColorScheme::ColorGray100,
-            (ButtonVariant::Primary, false) => ColorScheme::BgBrand,
-            (ButtonVariant::Secondary, false) => ColorScheme::BgSurface,
-        };
-        let text_color = match disabled {
-            true => ColorScheme::TextMuted,
-            false => match variant {
-                ButtonVariant::Primary => ColorScheme::TextOnBrand,
-                ButtonVariant::Secondary => ColorScheme::TextPrimary,
-            },
-        };
-        let border_color = match (variant, disabled) {
-            (ButtonVariant::Secondary, false) => Some(ColorScheme::BorderSubtle),
-            _ => None,
+        let (background, text, hover) = match (variant, disabled) {
+            (_, true) => (theme.muted, theme.muted_foreground, theme.muted),
+            (ButtonVariant::Primary, false) => {
+                (theme.primary, theme.primary_foreground, theme.primary_hover)
+            }
+            (ButtonVariant::Secondary, false) => {
+                (theme.secondary, theme.foreground, theme.secondary_hover)
+            }
         };
 
         div()
@@ -74,28 +68,17 @@ impl RenderOnce for Button {
             .flex()
             .items_center()
             .justify_center()
-            .h(px(34.))
-            .px_4()
-            .rounded_md()
-            .text_sm()
+            .h(theme.metrics.control)
+            .px(theme.metrics.pad * 2.0)
+            .rounded(theme.control_radius())
+            .text_size(theme.text_size(TextSize::Small))
             .font_weight(FontWeight::MEDIUM)
-            .text_color(rgb(text_color.into()))
-            .bg(rgb(background_color.into()))
-            .when_some(border_color, |this, color| {
-                this.border_1().border_color(rgb(color.into()))
+            .text_color(text)
+            .bg(background)
+            .when(variant == ButtonVariant::Secondary && !disabled, |this| {
+                this.border_1().border_color(theme.border)
             })
-            .hover(|style| {
-                if disabled {
-                    style
-                } else {
-                    match variant {
-                        ButtonVariant::Primary => style.bg(rgb(ColorScheme::BgBrandHover.into())),
-                        ButtonVariant::Secondary => {
-                            style.bg(rgb(ColorScheme::BgSurfaceHover.into()))
-                        }
-                    }
-                }
-            })
+            .when(!disabled, |this| this.hover(move |style| style.bg(hover)))
             .when_some(self.on_click, |this, on_click| {
                 if disabled {
                     this

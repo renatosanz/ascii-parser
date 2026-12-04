@@ -3,7 +3,7 @@ use std::sync::Arc;
 use gpui::prelude::FluentBuilder;
 use gpui::*;
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
 
 #[derive(IntoElement)]
 pub struct Dropdown {
@@ -45,6 +45,7 @@ impl Dropdown {
 
 impl RenderOnce for Dropdown {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme().clone();
         let open = window.use_keyed_state(
             ElementId::NamedChild(Arc::new(self.id.clone()), "open".into()),
             cx,
@@ -78,20 +79,33 @@ impl RenderOnce for Dropdown {
             Arc::new(self.on_change);
         let selected = self.selected;
         let options = self.options;
-        let trigger_bg = if self.disabled {
-            ColorScheme::BgSurfaceHover
+        let disabled = self.disabled;
+        let trigger_bg = if disabled {
+            theme.muted
         } else {
-            ColorScheme::BgSurface
+            theme.secondary
         };
-        let trigger_text = if self.disabled {
-            ColorScheme::TextMuted
+        let trigger_text = if disabled {
+            theme.muted_foreground
         } else {
-            ColorScheme::TextPrimary
+            theme.foreground
         };
+        let border = theme.border;
+        let foreground = theme.foreground;
+        let muted_foreground = theme.muted_foreground;
+        let popover = theme.popover;
+        let selection = theme.selection;
+        let secondary_hover = theme.secondary_hover;
+        let overlay = theme.overlay;
+        let radius = theme.radius;
+        let control_radius = theme.control_radius();
+        let field = theme.metrics.field;
+        let pad = theme.metrics.pad;
+        let text = theme.text_size(TextSize::Small);
+        let tiny = theme.text_size(TextSize::Tiny);
 
         let toggle = {
             let open = open.clone();
-            let disabled = self.disabled;
             move |_: &MouseDownEvent, _: &mut Window, cx: &mut App| {
                 if disabled {
                     return;
@@ -124,20 +138,20 @@ impl RenderOnce for Dropdown {
                         .flex()
                         .items_center()
                         .justify_between()
-                        .h(px(34.))
-                        .px_3()
-                        .rounded_md()
+                        .h(field)
+                        .px(pad * 1.5)
+                        .rounded(control_radius)
                         .border_1()
-                        .border_color(rgb(ColorScheme::BorderSubtle.into()))
-                        .bg(rgb(trigger_bg.into()))
-                        .text_sm()
-                        .text_color(rgb(trigger_text.into()))
+                        .border_color(border)
+                        .bg(trigger_bg)
+                        .text_size(text)
+                        .text_color(trigger_text)
                         .on_mouse_down(MouseButton::Left, toggle)
                         .child(selected.clone())
                         .child(
                             div()
-                                .text_xs()
-                                .text_color(rgb(ColorScheme::TextMuted.into()))
+                                .text_size(tiny)
+                                .text_color(muted_foreground)
                                 .child("▾"),
                         ),
                 ),
@@ -147,13 +161,14 @@ impl RenderOnce for Dropdown {
                     .id(format!("list_options_{id}"))
                     .flex()
                     .flex_col()
-                    .max_h_32()
+                    .max_h(field * 4.0)
                     .overflow_y_scroll()
-                    .rounded_md()
+                    .rounded(radius)
                     .border_1()
-                    .border_color(rgb(ColorScheme::BorderSubtle.into()))
-                    .bg(rgb(ColorScheme::BgSurface.into()))
+                    .border_color(border)
+                    .bg(popover)
                     .shadow_sm()
+                    .text_size(text)
                     .children(options.into_iter().enumerate().map(|(ix, option)| {
                         let is_selected = option == selected;
                         let on_change = on_change.clone();
@@ -162,14 +177,12 @@ impl RenderOnce for Dropdown {
 
                         div()
                             .id(format!("dropdown-option-{id}-{ix}"))
-                            .px_3()
-                            .py_2()
-                            .text_sm()
-                            .text_color(rgb(ColorScheme::TextPrimary.into()))
-                            .when(is_selected, |this| {
-                                this.bg(rgb(ColorScheme::BgBrandSubtle.into()))
-                            })
-                            .hover(|this| this.bg(rgb(ColorScheme::BgSurfaceHover.into())))
+                            .px(pad * 1.5)
+                            .py(pad)
+                            .text_size(text)
+                            .text_color(foreground)
+                            .when(is_selected, |this| this.bg(selection))
+                            .hover(move |this| this.bg(secondary_hover))
                             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                                 open.update(cx, |open, cx| {
                                     *open = false;
@@ -187,12 +200,12 @@ impl RenderOnce for Dropdown {
                 let menu = if let Some(bounds) = known_bounds {
                     anchored()
                         .attach(bounds, Anchor::BottomLeft)
-                        .offset(point(px(0.), px(4.)))
+                        .offset(point(px(0.), pad * 0.5))
                         .child(list.w(bounds.size.width))
                         .into_any_element()
                 } else {
                     list.absolute()
-                        .top(px(38.))
+                        .top(field + pad * 0.5)
                         .left(px(0.))
                         .w_full()
                         .into_any_element()
@@ -205,6 +218,7 @@ impl RenderOnce for Dropdown {
                             .occlude()
                             .w(window.viewport_size().width)
                             .h(window.viewport_size().height)
+                            .bg(overlay)
                             .on_mouse_down(MouseButton::Left, close),
                     ),
                 ))

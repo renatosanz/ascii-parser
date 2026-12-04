@@ -1,6 +1,6 @@
 use gpui::*;
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
 
 #[derive(IntoElement)]
 pub struct Label {
@@ -23,17 +23,18 @@ impl Label {
 }
 
 impl RenderOnce for Label {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let color = if self.muted {
-            ColorScheme::TextMuted
+            theme.muted_foreground
         } else {
-            ColorScheme::TextSecondary
+            theme.foreground
         };
 
         div()
-            .text_xs()
+            .text_size(theme.text_size(TextSize::Label))
             .font_weight(FontWeight::MEDIUM)
-            .text_color(rgb(color.into()))
+            .text_color(color)
             .child(self.text)
     }
 }

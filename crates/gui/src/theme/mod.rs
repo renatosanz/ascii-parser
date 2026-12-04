@@ -656,6 +656,12 @@ impl Theme {
         self.radius = rounding.radius();
     }
 
+    /// Radius for buttons and inputs: 60% of the container radius, which is
+    /// [`Rounding::Subtle`] at the default [`Rounding::Rounded`] setting.
+    pub fn control_radius(&self) -> Pixels {
+        self.radius * 0.6
+    }
+
     /// Install a look at startup.
     pub fn init(cx: &mut App, look: Look) {
         look.install(cx);
@@ -1112,6 +1118,16 @@ mod tests {
         assert_eq!(Rounding::Subtle.radius(), px(6.0));
         assert_eq!(Rounding::Rounded.radius(), px(10.0));
         assert_eq!(Rounding::Round.radius(), px(20.0));
+    }
+
+    #[test]
+    fn control_radius_tracks_the_rounding_scale() {
+        let mut theme = Theme::default();
+        theme.set_rounding(Rounding::Rounded);
+        assert_eq!(theme.control_radius(), Rounding::Subtle.radius());
+
+        theme.set_rounding(Rounding::Square);
+        assert_eq!(theme.control_radius(), px(0.0));
     }
 
     #[test]

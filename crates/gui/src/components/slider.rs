@@ -3,7 +3,20 @@ use std::{cell::Cell, rc::Rc};
 use gpui::prelude::FluentBuilder;
 use gpui::*;
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::ActiveTheme;
+
+/// Height of the full slider row.
+const ROW_HEIGHT: Pixels = px(16.0);
+/// Thickness of the track.
+const TRACK_HEIGHT: Pixels = px(4.0);
+/// Vertical inset of the track inside the row.
+const TRACK_TOP: Pixels = px(6.0);
+/// Diameter of the drag handle.
+const THUMB_SIZE: Pixels = px(16.0);
+/// Half the thumb diameter, used to centre it on the track.
+const THUMB_INSET: Pixels = px(8.0);
+/// Thickness of the thumb ring.
+const THUMB_BORDER: Pixels = px(2.0);
 
 #[derive(IntoElement)]
 pub struct Slider {
@@ -39,7 +52,8 @@ impl Slider {
 }
 
 impl RenderOnce for Slider {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let bounds: Rc<Cell<Option<Bounds<Pixels>>>> = Rc::new(Cell::new(None));
         let bounds_for_canvas = bounds.clone();
         let disabled = self.disabled;
@@ -87,7 +101,7 @@ impl RenderOnce for Slider {
         div()
             .id(self.id)
             .relative()
-            .h(px(16.))
+            .h(ROW_HEIGHT)
             .w_full()
             .when(disabled, |this| this.opacity(0.5))
             .child(
@@ -101,34 +115,34 @@ impl RenderOnce for Slider {
             .child(
                 div()
                     .absolute()
-                    .top(px(6.))
+                    .top(TRACK_TOP)
                     .left_0()
-                    .h(px(4.))
+                    .h(TRACK_HEIGHT)
                     .w_full()
                     .rounded_full()
-                    .bg(rgb(ColorScheme::BorderSubtle.into())),
+                    .bg(theme.border),
             )
             .child(
                 div()
                     .absolute()
-                    .top(px(6.))
+                    .top(TRACK_TOP)
                     .left_0()
-                    .h(px(4.))
+                    .h(TRACK_HEIGHT)
                     .w(relative(fraction))
                     .rounded_full()
-                    .bg(rgb(ColorScheme::BgBrand.into())),
+                    .bg(theme.primary),
             )
             .child(
                 div()
                     .absolute()
                     .top(px(0.))
                     .left(relative(fraction))
-                    .ml(px(-8.))
-                    .size(px(16.))
+                    .ml(-THUMB_INSET)
+                    .size(THUMB_SIZE)
                     .rounded_full()
-                    .border_2()
-                    .border_color(rgb(ColorScheme::BgSurface.into()))
-                    .bg(rgb(ColorScheme::BgBrand.into())),
+                    .border(THUMB_BORDER)
+                    .border_color(theme.secondary)
+                    .bg(theme.primary),
             )
             .on_mouse_down(MouseButton::Left, on_down)
             // shortcut: drag tracking stops when the pointer leaves the track

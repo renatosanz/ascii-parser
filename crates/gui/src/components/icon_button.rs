@@ -1,6 +1,6 @@
 use gpui::{prelude::FluentBuilder, *};
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
 
 #[derive(IntoElement)]
 pub struct IconButton {
@@ -42,20 +42,30 @@ impl IconButton {
 }
 
 impl RenderOnce for IconButton {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let disabled = self.disabled;
-        let size = if self.compact { px(24.) } else { px(34.) };
-        let icon_size = if self.compact { px(13.) } else { px(16.) };
-        let background_color = if disabled {
-            ColorScheme::BgSurfaceHover
+        let size = if self.compact {
+            theme.metrics.control_small
         } else {
-            ColorScheme::BgSurface
+            theme.metrics.control
+        };
+        let icon_size = if self.compact {
+            theme.text_size(TextSize::Small)
+        } else {
+            theme.font_size
+        };
+        let background = if disabled {
+            theme.muted
+        } else {
+            theme.secondary
         };
         let icon_color = if disabled {
-            ColorScheme::TextMuted
+            theme.muted_foreground
         } else {
-            ColorScheme::TextSecondary
+            theme.foreground
         };
+        let hover = theme.secondary_hover;
 
         div()
             .id(self.id)
@@ -63,13 +73,11 @@ impl RenderOnce for IconButton {
             .items_center()
             .justify_center()
             .size(size)
-            .rounded_md()
+            .rounded(theme.control_radius())
             .border_1()
-            .border_color(rgb(ColorScheme::BorderSubtle.into()))
-            .bg(rgb(background_color.into()))
-            .when(!disabled, |this| {
-                this.hover(|style| style.bg(rgb(ColorScheme::BgSurfaceHover.into())))
-            })
+            .border_color(theme.border)
+            .bg(background)
+            .when(!disabled, |this| this.hover(move |style| style.bg(hover)))
             .when_some(self.on_click, |this, on_click| {
                 if disabled {
                     this
@@ -77,11 +85,6 @@ impl RenderOnce for IconButton {
                     this.on_click(move |evt, window, cx| (on_click)(evt, window, cx))
                 }
             })
-            .child(
-                svg()
-                    .size(icon_size)
-                    .data(self.icon)
-                    .text_color(rgb(icon_color.into())),
-            )
+            .child(svg().size(icon_size).data(self.icon).text_color(icon_color))
     }
 }

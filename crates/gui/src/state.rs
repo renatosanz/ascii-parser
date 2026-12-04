@@ -7,8 +7,8 @@ use base::{BrightnessFn, ColoringFn, FontsMono, ParsingGradient};
 use gpui::*;
 
 use crate::{
-    colorscheme::ColorScheme,
     components::{Button, Switch},
+    theme::{ActiveTheme, TextSize},
     views,
 };
 
@@ -515,31 +515,34 @@ impl Drop for State {
 
 impl Render for State {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = cx.theme().clone();
         div()
             .font_family("Inter")
-            .bg(rgb(ColorScheme::BgApp.into()))
-            .text_color(rgb(ColorScheme::TextPrimary.into()))
+            .text_size(theme.text_size(TextSize::Body))
+            .bg(theme.background)
+            .text_color(theme.foreground)
             .size_full()
             .flex()
             .flex_col()
             .child(
                 div()
                     .id("topbar_menu")
-                    .bg(rgb(ColorScheme::BgSurface.into()))
+                    .h(theme.metrics.title_bar)
+                    .bg(theme.sidebar)
                     .border_b_1()
-                    .border_color(rgb(ColorScheme::BorderSubtle.into()))
+                    .border_color(theme.title_bar_border)
                     .w_full()
                     .flex()
                     .items_center()
-                    .gap_3()
-                    .p_3()
+                    .gap(theme.metrics.pad * 1.5)
+                    .px(theme.metrics.pad * 1.5)
                     .child(
                         div()
                             .flex()
                             .items_center()
-                            .h(px(34.))
-                            .text_sm()
-                            .font_weight(FontWeight::MEDIUM)
+                            .h(theme.metrics.control)
+                            .text_size(theme.text_size(TextSize::Body))
+                            .font_weight(FontWeight::SEMIBOLD)
                             .child("ascii-parser"),
                     )
                     .child(
@@ -565,7 +568,7 @@ impl Render for State {
                 div()
                     .flex_1()
                     .min_h_0()
-                    .p_4()
+                    .p(theme.metrics.pad * 2.0)
                     .child(views::processing::render(self, window, cx)),
             )
     }

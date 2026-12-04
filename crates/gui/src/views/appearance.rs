@@ -36,7 +36,7 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                 .gap(theme.metrics.pad * 0.75)
                 .px(theme.metrics.pad)
                 .py(theme.metrics.pad * 0.5)
-                .rounded(theme.radius * 0.6)
+                .rounded(theme.control_radius())
                 .cursor_pointer()
                 .when(selected, |this| this.bg(theme.selection))
                 .hover({
@@ -53,12 +53,28 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                     div()
                         .flex()
                         .gap(theme.metrics.pad * 0.25)
-                        .child(swatch(preview.background))
-                        .child(swatch(preview.primary))
-                        .child(swatch(preview.foreground)),
+                        .child(swatch(
+                            preview.background,
+                            preview.control_radius() * 0.5,
+                            theme.border,
+                        ))
+                        .child(swatch(
+                            preview.primary,
+                            preview.control_radius() * 0.5,
+                            theme.border,
+                        ))
+                        .child(swatch(
+                            preview.foreground,
+                            preview.control_radius() * 0.5,
+                            theme.border,
+                        )),
                 )
                 .child(
                     div()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
                         .text_size(theme.text_size(TextSize::Small))
                         .text_color(theme.foreground)
                         .child(flavor.name()),
@@ -108,7 +124,7 @@ pub fn render(cx: &mut App) -> impl IntoElement {
         .rounded(theme.radius)
         .child(
             div()
-                .text_size(theme.text_size(TextSize::Heading))
+                .text_size(theme.text_size(TextSize::Large))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.foreground)
                 .child("Appearance"),
@@ -127,12 +143,18 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                 .gap(theme.metrics.pad * 0.5)
                 .child(
                     div()
-                        .text_size(theme.text_size(TextSize::Tiny))
+                        .text_size(theme.text_size(TextSize::Label))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(theme.muted_foreground)
                         .child("Mode"),
                 )
-                .child(div().flex().gap(theme.metrics.pad * 0.5).children(modes)),
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap(theme.metrics.pad * 0.5)
+                        .children(modes),
+                ),
         )
         .child(
             div()
@@ -141,7 +163,7 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                 .gap(theme.metrics.pad * 0.5)
                 .child(
                     div()
-                        .text_size(theme.text_size(TextSize::Tiny))
+                        .text_size(theme.text_size(TextSize::Label))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(theme.muted_foreground)
                         .child("Rounding"),
@@ -149,6 +171,7 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                 .child(
                     div()
                         .flex()
+                        .flex_wrap()
                         .gap(theme.metrics.pad * 0.5)
                         .children(roundings),
                 ),
@@ -160,7 +183,7 @@ pub fn render(cx: &mut App) -> impl IntoElement {
                 .gap(theme.metrics.pad * 0.5)
                 .child(
                     div()
-                        .text_size(theme.text_size(TextSize::Tiny))
+                        .text_size(theme.text_size(TextSize::Label))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(theme.muted_foreground)
                         .child(format!("Font size: {:.0}", look.font)),
@@ -177,12 +200,12 @@ pub fn render(cx: &mut App) -> impl IntoElement {
         )
 }
 
-fn swatch(color: Hsla) -> Div {
+fn swatch(color: Hsla, radius: Pixels, border: Hsla) -> Div {
     div()
         .size(SWATCH_SIZE)
-        .rounded(px(3.0))
+        .rounded(radius)
         .border_1()
-        .border_color(hsla(0.0, 0.0, 0.0, 0.15))
+        .border_color(border)
         .bg(color)
 }
 
@@ -206,10 +229,10 @@ fn choice(
         .justify_center()
         .h(theme.metrics.control_small)
         .px(theme.metrics.pad * 1.25)
-        .rounded(theme.radius * 0.6)
+        .rounded(theme.control_radius())
         .cursor_pointer()
         .bg(background)
-        .text_size(theme.text_size(TextSize::Tiny))
+        .text_size(theme.text_size(TextSize::Small))
         .font_weight(FontWeight::MEDIUM)
         .text_color(foreground)
         .hover({

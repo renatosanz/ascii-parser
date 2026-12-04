@@ -1,6 +1,15 @@
 use gpui::{prelude::FluentBuilder, *};
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
+
+/// Width of the switch track.
+const TRACK_WIDTH: Pixels = px(36.0);
+/// Height of the switch track.
+const TRACK_HEIGHT: Pixels = px(20.0);
+/// Inset between the track and its thumb.
+const TRACK_PAD: Pixels = px(2.0);
+/// Diameter of the thumb.
+const THUMB_SIZE: Pixels = px(16.0);
 
 #[derive(IntoElement)]
 pub struct Switch {
@@ -30,43 +39,35 @@ impl Switch {
 }
 
 impl RenderOnce for Switch {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let checked = self.checked;
 
         div()
             .id(self.id)
             .flex()
             .items_center()
-            .gap_2()
+            .gap(theme.metrics.pad * 0.75)
             .cursor_pointer()
             .child(
                 div()
-                    .text_sm()
+                    .text_size(theme.text_size(TextSize::Small))
                     .font_weight(FontWeight::MEDIUM)
-                    .text_color(rgb(ColorScheme::TextPrimary.into()))
+                    .text_color(theme.foreground)
                     .child(self.label),
             )
             .child(
                 div()
                     .flex()
                     .items_center()
-                    .w(px(36.))
-                    .h(px(20.))
-                    .p(px(2.))
+                    .w(TRACK_WIDTH)
+                    .h(TRACK_HEIGHT)
+                    .p(TRACK_PAD)
                     .rounded_full()
-                    .when(checked, |this| {
-                        this.justify_end().bg(rgb(ColorScheme::BgBrand.into()))
-                    })
-                    .when(!checked, |this| {
-                        this.justify_start()
-                            .bg(rgb(ColorScheme::BorderStrong.into()))
-                    })
-                    .child(
-                        div()
-                            .size(px(16.))
-                            .rounded_full()
-                            .bg(rgb(ColorScheme::BgSurface.into())),
-                    ),
+                    .bg(if checked { theme.primary } else { theme.muted })
+                    .when(checked, |this| this.justify_end())
+                    .when(!checked, |this| this.justify_start())
+                    .child(div().size(THUMB_SIZE).rounded_full().bg(theme.foreground)),
             )
             .when_some(self.on_click, |this, on_click| {
                 this.on_click(move |evt, window, cx| (on_click)(evt, window, cx))

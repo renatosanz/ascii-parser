@@ -3,7 +3,10 @@ use std::time::Duration;
 use gpui::prelude::FluentBuilder;
 use gpui::*;
 
-use crate::colorscheme::ColorScheme;
+use crate::theme::{ActiveTheme, TextSize};
+
+/// Caret width in pixels.
+const CARET_WIDTH: Pixels = px(1.5);
 
 #[derive(IntoElement)]
 pub struct Input {
@@ -48,7 +51,8 @@ impl Input {
 }
 
 impl RenderOnce for Input {
-    fn render(self, window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
         let focus_handle = self.focus_handle.clone();
         let focused = focus_handle.is_focused(window);
         let caret_id = ElementId::Name(format!("{}-caret", self.id).into());
@@ -56,33 +60,37 @@ impl RenderOnce for Input {
         let value_for_keys = self.value.clone();
         let on_change = self.on_change;
         let disabled = self.disabled;
-        let background_color = if disabled {
-            ColorScheme::BgSurfaceHover
+        let background = if disabled {
+            theme.muted
         } else {
-            ColorScheme::BgSurface
+            theme.secondary
         };
         let text_color = if disabled {
-            ColorScheme::TextMuted
+            theme.muted_foreground
         } else {
-            ColorScheme::TextPrimary
+            theme.foreground
         };
+        let border = theme.border;
+        let focus_border = theme.primary;
+        let placeholder_color = theme.muted_foreground;
+        let caret_color = theme.foreground;
 
         div()
             .id(self.id)
             .flex()
             .items_center()
-            .h(px(34.))
-            .px_3()
+            .h(theme.metrics.field)
+            .px(theme.metrics.pad * 1.5)
             .overflow_hidden()
             .whitespace_nowrap()
-            .rounded_md()
+            .rounded(theme.control_radius())
             .border_1()
-            .border_color(rgb(ColorScheme::BorderSubtle.into()))
-            .bg(rgb(background_color.into()))
-            .text_sm()
-            .text_color(rgb(text_color.into()))
+            .border_color(border)
+            .bg(background)
+            .text_size(theme.text_size(TextSize::Small))
+            .text_color(text_color)
             .track_focus(&focus_handle)
-            .focus(|style| style.border_color(rgb(ColorScheme::BorderBrand.into())))
+            .focus(move |style| style.border_color(focus_border))
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 if disabled {
                     return;
@@ -125,19 +133,15 @@ impl RenderOnce for Input {
                         this.child(div().flex_1().min_w_0().overflow_hidden().child(self.value))
                     })
                     .when(is_empty, |this| {
-                        this.child(
-                            div()
-                                .text_color(rgb(ColorScheme::TextMuted.into()))
-                                .child(self.placeholder),
-                        )
+                        this.child(div().text_color(placeholder_color).child(self.placeholder))
                     })
                     .when(focused, |this| {
                         this.child(
                             div()
-                                .w(px(1.5))
-                                .h(px(16.))
+                                .w(CARET_WIDTH)
+                                .h(theme.font_size)
                                 .flex_shrink_0()
-                                .bg(rgb(ColorScheme::TextPrimary.into()))
+                                .bg(caret_color)
                                 .with_animation(
                                     caret_id,
                                     Animation::new(Duration::from_millis(1060))
