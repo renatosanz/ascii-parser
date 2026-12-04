@@ -110,6 +110,7 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                         .min_h_0()
                         .overflow_y_scroll()
                         .gap(px(12.))
+                        .child(super::appearance::render(cx))
                         .child(
                             div()
                                 .p_3()

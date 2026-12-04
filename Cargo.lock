@@ -2207,6 +2207,8 @@ dependencies = [
  "infer",
  "log",
  "open 3.2.0",
+ "serde",
+ "serde_json",
  "simple_logger",
 ]
 

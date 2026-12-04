@@ -22,7 +22,7 @@ fn main() {
     simple_logger::init_with_level(log::Level::Info).ok();
 
     gpui_platform::application().run(|cx: &mut App| {
-        cx.set_global(theme::Theme::default());
+        theme::Theme::init(cx, theme::Look::load());
 
         cx.text_system()
             .add_fonts(vec![

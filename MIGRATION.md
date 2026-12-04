@@ -90,3 +90,58 @@ looks different yet; views move onto the tokens in phase 5.
 - Eight new token tests cover contrast, metrics scaling, row density, type
   scale, device-pixel snapping, tucked radii and the rounding scale.
 - The GUI still launches and renders the processing screen as before.
+
+## Phase 3 — theme files and switcher
+
+### Theme files
+
+`crates/gui/assets/themes/` holds five embedded JSON override files:
+`gruvbox.json`, `catppuccin-latte.json`, `catppuccin-frappe.json`,
+`catppuccin-macchiato.json` and `catppuccin-mocha.json`.
+
+`ThemeOverrides` mirrors every colour token plus `radius` and `font_size`.
+Colours are `#rrggbb` or `#rrggbbaa`; `validate` rejects any other shape, and
+unknown JSON keys are ignored by serde. Overrides are parsed once per flavour
+and validated at startup. Application order is base palette (dark, or light
+for Latte) → overrides → look radius/font/metrics → contrast lift for muted
+text.
+
+The Catppuccin files keep the upstream palette relationships: `secondary` is
+mantle, which is deliberately darker than `base`. The polarity test therefore
+checks Catppuccin's mantle/base/surface0 order, while Gruvbox and Latte use the
+lighter/darker elevation order described in the design rules.
+
+### Runtime model
+
+- `ThemeFlavor` — Gruvbox plus the four Catppuccin flavours.
+- `ThemeMode` — System / Light / Dark; System resolves through
+  `cx.window_appearance()`.
+- `Look { flavor, mode, rounding, font }` is stored as a GPUI global and
+  persisted as JSON in the platform config directory:
+  `%APPDATA%` on Windows, `~/Library/Application Support` on macOS and
+  `$XDG_CONFIG_HOME`/`~/.config` on Linux.
+- `Theme::init` installs the persisted look at startup; `Look::activate`
+  saves changes and starts a fade.
+- `Theme::fade` interpolates every colour in RGBA over 320 ms with a cubic
+  ease-out at roughly 60 fps, adopts the target radius/font/metrics on the
+  first frame, and stores its task in a `Transition` global so a new switch
+  cancels the previous one.
+
+### Picker
+
+An Appearance card sits at the top of the settings column. It lists the five
+flavours with background/primary/foreground swatches, a System/Light/Dark
+mode row, the four rounding steps, and a 10–24 px font-size slider. Every
+change applies the fade and persists the look. The picker reads the theme on
+every render, so the fade repaints it.
+
+Third-party palette credit lives in `THIRD_PARTY_NOTICES.md`.
+
+### Verification
+
+- `cargo fmt`, `cargo check --workspace`, `cargo clippy --workspace
+  --all-targets` and `cargo test --workspace` pass.
+- Tests cover bundled-file parsing and validation, override round-tripping,
+  unknown-key tolerance, invalid hex rejection, muted-text contrast for every
+  flavour, palette polarity, mixed-theme interpolation and look persistence.
+- The GUI launches with Gruvbox by default and renders the Appearance card.

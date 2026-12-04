@@ -14,6 +14,8 @@ gpui_platform = { git = "https://github.com/sonorahq/gpui", rev = "7975424ce7063
 gpui_macros = { git = "https://github.com/sonorahq/gpui", rev = "7975424ce706366d51f3c93e9212fdcb243f9a61" }
 simple_logger = "5.2.0"
 log = "0.4.35"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 open = "3"
 infer = "0.16"
 image = "0.25"
