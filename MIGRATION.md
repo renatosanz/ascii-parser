@@ -95,9 +95,9 @@ looks different yet; views move onto the tokens in later phases.
 
 ### Theme files
 
-`crates/gui/assets/themes/` holds five embedded JSON override files:
+`crates/gui/assets/themes/` holds six embedded JSON override files:
 `gruvbox.json`, `catppuccin-latte.json`, `catppuccin-frappe.json`,
-`catppuccin-macchiato.json` and `catppuccin-mocha.json`.
+`catppuccin-macchiato.json`, `catppuccin-mocha.json` and `dracula.json`.
 
 `ThemeOverrides` mirrors every colour token plus `radius` and `font_size`.
 Colours are `#rrggbb` or `#rrggbbaa`; `validate` rejects any other shape, and
@@ -107,13 +107,15 @@ for Latte) → overrides → look radius/font/metrics → contrast lift for mute
 text.
 
 The Catppuccin files keep the upstream palette relationships: `secondary` is
-mantle, which is deliberately darker than `base`. The polarity test therefore
-checks Catppuccin's mantle/base/surface0 order, while Gruvbox and Latte use the
-lighter/darker elevation order described in the design rules.
+mantle, which is deliberately darker than `base`. Dracula uses the same
+darker-secondary order (`#21222c` beneath `#282a36`, with `#44475a` as the
+raised current-line surface). The polarity test checks each palette's intended
+order, while Gruvbox and Latte use the lighter/darker elevation order described
+in the design rules.
 
 ### Runtime model
 
-- `ThemeFlavor` — Gruvbox plus the four Catppuccin flavours.
+- `ThemeFlavor` — Gruvbox, Dracula plus the four Catppuccin flavours.
 - `ThemeMode` — System / Light / Dark; System resolves through
   `cx.window_appearance()`.
 - `Look { flavor, mode, rounding, font }` is stored as a GPUI global and
@@ -129,7 +131,7 @@ lighter/darker elevation order described in the design rules.
 
 ### Picker
 
-An Appearance card sits at the top of the settings column. It lists the five
+An Appearance card sits at the top of the settings column. It lists the six
 flavours with background/primary/foreground swatches, a System/Light/Dark
 mode row, the four rounding steps, and a 10–24 px font-size slider. Every
 change applies the fade and persists the look. The picker reads the theme on

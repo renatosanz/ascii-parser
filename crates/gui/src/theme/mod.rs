@@ -238,7 +238,7 @@ impl TextSize {
     }
 }
 
-/// One of the five bundled flavours.
+/// One of the six bundled flavours.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ThemeFlavor {
@@ -247,15 +247,17 @@ pub enum ThemeFlavor {
     CatppuccinFrappe,
     CatppuccinMacchiato,
     CatppuccinMocha,
+    Dracula,
 }
 
 impl ThemeFlavor {
-    pub const ALL: [ThemeFlavor; 5] = [
+    pub const ALL: [ThemeFlavor; 6] = [
         ThemeFlavor::Gruvbox,
         ThemeFlavor::CatppuccinLatte,
         ThemeFlavor::CatppuccinFrappe,
         ThemeFlavor::CatppuccinMacchiato,
         ThemeFlavor::CatppuccinMocha,
+        ThemeFlavor::Dracula,
     ];
 
     pub const fn name(self) -> &'static str {
@@ -265,6 +267,7 @@ impl ThemeFlavor {
             ThemeFlavor::CatppuccinFrappe => "Catppuccin Frappé",
             ThemeFlavor::CatppuccinMacchiato => "Catppuccin Macchiato",
             ThemeFlavor::CatppuccinMocha => "Catppuccin Mocha",
+            ThemeFlavor::Dracula => "Dracula",
         }
     }
 
@@ -283,6 +286,7 @@ impl ThemeFlavor {
             ThemeFlavor::CatppuccinFrappe => 2,
             ThemeFlavor::CatppuccinMacchiato => 3,
             ThemeFlavor::CatppuccinMocha => 4,
+            ThemeFlavor::Dracula => 5,
         }
     }
 }
@@ -479,7 +483,7 @@ pub struct ThemeOverrides {
 impl ThemeOverrides {
     /// Bundled overrides for a flavour, parsed and validated once.
     pub fn for_flavor(flavor: ThemeFlavor) -> &'static Self {
-        static CACHE: OnceLock<[ThemeOverrides; 5]> = OnceLock::new();
+        static CACHE: OnceLock<[ThemeOverrides; 6]> = OnceLock::new();
         let all = CACHE.get_or_init(|| {
             [
                 load_overrides(include_str!("../../assets/themes/gruvbox.json")),
@@ -489,6 +493,7 @@ impl ThemeOverrides {
                     "../../assets/themes/catppuccin-macchiato.json"
                 )),
                 load_overrides(include_str!("../../assets/themes/catppuccin-mocha.json")),
+                load_overrides(include_str!("../../assets/themes/dracula.json")),
             ]
         });
         &all[flavor.index()]
@@ -1237,6 +1242,16 @@ mod tests {
                     assert!(
                         muted <= popover && popover <= secondary,
                         "Latte popover should sit between secondary and muted"
+                    );
+                }
+                ThemeFlavor::Dracula => {
+                    assert!(
+                        secondary < background && background < muted,
+                        "Dracula surfaces should follow darker/base/current-line"
+                    );
+                    assert!(
+                        secondary <= popover && popover <= muted,
+                        "Dracula popover should sit between secondary and muted"
                     );
                 }
                 _ => {

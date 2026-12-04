@@ -6,20 +6,21 @@ The GUI bundles Inter font files in `crates/gui/assets/fonts/`. Inter is
 licensed under the SIL Open Font License 1.1; see
 `crates/gui/assets/fonts/LICENSE.txt`.
 
-## Catppuccin and Gruvbox palettes
+## Catppuccin, Gruvbox and Dracula palettes
 
-The theme files in `crates/gui/assets/themes/` use the colour values of two
+The theme files in `crates/gui/assets/themes/` use the colour values of three
 MIT-licensed palettes:
 
 - Catppuccin — https://github.com/catppuccin/catppuccin
 - Gruvbox — https://github.com/morhetz/gruvbox
+- Dracula — https://github.com/dracula/dracula-theme
 
 The palette values are used as data; the theme engine and UI around them are
 this project's own code.
 
 ### MIT license
 
-Copyright (c) Catppuccin contributors and Gruvbox contributors
+Copyright (c) Catppuccin contributors, Gruvbox contributors and Dracula Theme
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
