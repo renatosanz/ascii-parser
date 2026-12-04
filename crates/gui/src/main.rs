@@ -49,7 +49,18 @@ fn main() {
             ..WindowOptions::default()
         };
 
-        cx.open_window(window_options, |_window, cx| cx.new(state::State::new))
+        let main = cx
+            .open_window(window_options, |_window, cx| cx.new(state::State::new))
             .unwrap();
+
+        // Settings is owned by the main window: closing the main window quits,
+        // instead of leaving an orphaned settings window behind.
+        let main_id = main.window_id();
+        cx.on_window_closed(move |cx, closed| {
+            if closed == main_id {
+                cx.quit();
+            }
+        })
+        .detach();
     });
 }

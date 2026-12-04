@@ -127,6 +127,8 @@ pub struct State {
     pub preview_png: Option<PathBuf>,
     pub original_view: ImageView,
     pub rendered_view: ImageView,
+    /// Handle for the Settings window; stale once that window closes, so a failed
+    /// `update` is treated as "closed" and the next click opens a fresh window.
     pub settings_window: Option<WindowHandle<SettingsWindow>>,
     preview_generation: u64,
 }
@@ -151,13 +153,12 @@ impl State {
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(handle) = self.settings_window {
-            if handle
+        if let Some(handle) = self.settings_window
+            && handle
                 .update(cx, |_, window, _| window.activate_window())
                 .is_ok()
-            {
-                return;
-            }
+        {
+            return;
         }
 
         let options = WindowOptions {
