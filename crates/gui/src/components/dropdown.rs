@@ -3,7 +3,7 @@ use std::sync::Arc;
 use gpui::prelude::FluentBuilder;
 use gpui::*;
 
-use crate::theme::{ActiveTheme, TextSize};
+use crate::theme::{ActiveTheme, TextSize, tucked};
 
 #[derive(IntoElement)]
 pub struct Dropdown {
@@ -99,6 +99,7 @@ impl RenderOnce for Dropdown {
         let overlay = theme.overlay;
         let radius = theme.radius;
         let control_radius = theme.control_radius();
+        let item_radius = tucked(radius, window);
         let field = theme.metrics.field;
         let pad = theme.metrics.pad;
         let text = theme.text_size(TextSize::Small);
@@ -162,6 +163,8 @@ impl RenderOnce for Dropdown {
                     .flex()
                     .flex_col()
                     .max_h(field * 4.0)
+                    // Inset the rows so their fills stay clear of the rounded border.
+                    .p(pad * 0.5)
                     .overflow_y_scroll()
                     .rounded(radius)
                     .border_1()
@@ -179,6 +182,7 @@ impl RenderOnce for Dropdown {
                             .id(format!("dropdown-option-{id}-{ix}"))
                             .px(pad * 1.5)
                             .py(pad)
+                            .rounded(item_radius)
                             .text_size(text)
                             .text_color(foreground)
                             .when(is_selected, |this| this.bg(selection))
