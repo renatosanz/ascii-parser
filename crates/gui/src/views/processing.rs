@@ -115,7 +115,6 @@ pub fn render(state: &State, window: &mut Window, cx: &mut Context<State>) -> im
                         .min_h_0()
                         .overflow_y_scroll()
                         .gap(theme.metrics.pad * 1.5)
-                        .child(super::appearance::render(cx))
                         .child(
                             div()
                                 .p(theme.metrics.pad * 2.0)

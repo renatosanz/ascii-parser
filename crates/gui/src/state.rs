@@ -7,9 +7,12 @@ use base::{BrightnessFn, ColoringFn, FontsMono, ParsingGradient};
 use gpui::*;
 
 use crate::{
-    components::{Button, Switch},
+    components::{Button, IconButton, Switch},
     theme::{ActiveTheme, TextSize},
-    views,
+    views::{
+        self,
+        settings::{SETTINGS_MIN_SIZE, SETTINGS_WINDOW_SIZE, SettingsWindow},
+    },
 };
 
 pub struct ProcessingConfig {
@@ -114,6 +117,9 @@ impl ImageView {
 
 const MAX_ZOOM: f32 = 8.;
 
+/// Sliders icon for the top-bar Settings button.
+const SETTINGS: &[u8] = include_bytes!("../assets/svg/settings.svg");
+
 pub struct State {
     pub config: ProcessingConfig,
     pub error: Option<String>,
@@ -121,6 +127,7 @@ pub struct State {
     pub preview_png: Option<PathBuf>,
     pub original_view: ImageView,
     pub rendered_view: ImageView,
+    pub settings_window: Option<WindowHandle<SettingsWindow>>,
     preview_generation: u64,
 }
 
@@ -133,7 +140,46 @@ impl State {
             preview_png: None,
             original_view: ImageView::default(),
             rendered_view: ImageView::default(),
+            settings_window: None,
             preview_generation: 0,
+        }
+    }
+
+    pub(crate) fn handle_open_settings(
+        &mut self,
+        _: &ClickEvent,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(handle) = self.settings_window {
+            if handle
+                .update(cx, |_, window, _| window.activate_window())
+                .is_ok()
+            {
+                return;
+            }
+        }
+
+        let options = WindowOptions {
+            titlebar: Some(TitlebarOptions {
+                title: Some("Settings".into()),
+                appears_transparent: false,
+                traffic_light_position: None,
+            }),
+            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                None,
+                SETTINGS_WINDOW_SIZE,
+                cx,
+            ))),
+            is_resizable: true,
+            window_min_size: Some(SETTINGS_MIN_SIZE),
+            app_id: Some("ascii-parser".into()),
+            ..WindowOptions::default()
+        };
+
+        match cx.open_window(options, |_window, cx| cx.new(SettingsWindow::new)) {
+            Ok(handle) => self.settings_window = Some(handle),
+            Err(err) => log::error!("Could not open settings window: {err}"),
         }
     }
 
@@ -562,6 +608,10 @@ impl Render for State {
                     .child(
                         Button::new("select-file", "Select file".into())
                             .on_click(cx.listener(State::handle_select_file)),
+                    )
+                    .child(
+                        IconButton::new("open-settings", SETTINGS)
+                            .on_click(cx.listener(State::handle_open_settings)),
                     ),
             )
             .child(
@@ -642,6 +692,7 @@ mod tests {
                 ..ImageView::default()
             },
             rendered_view: ImageView::default(),
+            settings_window: None,
             preview_generation: 0,
         };
 
