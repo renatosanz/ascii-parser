@@ -138,7 +138,7 @@ impl State {
         State {
             config: ProcessingConfig::default(),
             error: None,
-            live_render: false,
+            live_render: true,
             preview_png: None,
             original_view: ImageView::default(),
             rendered_view: ImageView::default(),
@@ -574,11 +574,11 @@ impl Render for State {
             .child(
                 div()
                     .id("topbar_menu")
-                    .h(theme.metrics.title_bar)
                     .bg(theme.sidebar)
                     .border_b_1()
                     .border_color(theme.title_bar_border)
                     .w_full()
+                    .p_2()
                     .flex()
                     .items_center()
                     .gap(theme.metrics.pad * 1.5)
@@ -595,6 +595,7 @@ impl Render for State {
                     .child(
                         div()
                             .flex_1()
+                            .h(theme.metrics.control)
                             .on_mouse_down(MouseButton::Left, |ev, window, _cx| {
                                 // Only start dragging when the click is on empty bar area,
                                 // not on a button (see note below).
