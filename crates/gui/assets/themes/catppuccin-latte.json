@@ -27,7 +27,7 @@
   "overlay": "#0000008c",
   "overlay_foreground": "#eff1f5",
   "popover_foreground": "#4c4f69",
-  "selection": "#1e66f5",
+  "selection": "#abc7ff",
   "progress_bar": "#1e66f5",
   "status_error": "#d20f39",
   "status_success": "#40a02b",
